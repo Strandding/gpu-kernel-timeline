@@ -1,0 +1,4 @@
+interface:
+  display_name: "GPU Kernel Timeline"
+  short_description: "Draw paired GPU kernel dependency timelines"
+  default_prompt: "Use $gpu-kernel-timeline to compare two GPU kernels on a matched workload and draw aligned dependency timelines."

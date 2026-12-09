@@ -1,0 +1,12 @@
+---
+name: gpu-kernel-timeline
+description: Capture, validate, and plot aligned GPU kernel dependency timelines for prefill, decode, or other pipelined CUDA kernels. Use to compare asynchronous copies, shared-memory stages, Tensor Core submissions, softmax, and explicit waits with a per-CTA view and a probe-overhead check.
+---
+
+# GPU kernel dependency timelines
+
+1. **Freeze the comparison.** Identify the kernels that the real configuration dispatches. Match input tokens, logical query and Key tiles, attention masks, and the head or head group. Preserve each backend's production launch and cache layout. Record meaningful differences in tiling, splits, head packing, or launch geometry. Time production binaries separately on the same fixed work.
+2. **Capture clock marks.** For new CUDA captures, read [capture.md](references/capture.md). Sample one CTA at a time. Record worker, clock, SM, and logical tile at matched code points. Label a pipelined PV stage by the tile it consumes. Capture enough repeated windows to select a representative trace. Use a sparse probe as a control for detailed instrumentation.
+3. **Validate the traces.** Compare a traced binary with its own release binary. For timing-only probes, check exact output equality, including LSE or other returned numerical state where applicable. Measure perturbation with repeated full-kernel timings. When dense probes change latency or scheduling, use the detailed trace to inspect dependencies and a matched sparse capture to compare cadence. Put the measured perturbation alongside the figure.
+4. **Plot on one ruler.** Use the same row definitions, colors, units, horizontal scale, and zero event in every panel. Align by logical coordinates and choose a steady-state window. Add a single-round zoom when useful. Keep copy submissions, matrix submissions, and waits visually distinct. Read [trace-format.md](references/trace-format.md) for the renderer and input schema. Save PDF, raw marks, and a short measurement receipt.
+5. **Interpret scope.** Report whole-kernel time separately from one CTA's intervals. Use the drawing to identify the ordering of asynchronous submission, intervening work, and explicit waits. Confirm a proposed latency attribution with a controlled change on fixed work. A resource timeline requires hardware measurements with matching scope and resolution. Source windows describe code executed by the sampled CTA and can contain mixed instructions and stalls.
