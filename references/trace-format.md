@@ -47,7 +47,9 @@ Optional fields `unit`, `colors`, and `kinds` set the time unit, override catego
 
 ```bash
 python scripts/plot_timeline.py intervals.csv spec.json --output overview
-python scripts/plot_timeline.py intervals.csv spec.json --output zoom --tiles 233 232 --margin 300
+python scripts/plot_timeline.py intervals.csv spec.json --output zoom --tiles 233 232 --margin 300 --label-operations
 ```
 
 Both commands produce PDF and PNG. The renderer checks interval order, CTA/SM scope, and anchor uniqueness, and selects the capture nearest the median per backend. It prints which capture was used and identifies incomplete captures. Save the spec, normalized intervals, and raw marks alongside the results so the selection and window can be reproduced.
+
+With `--label-operations`, every visible bar gets an operation label. Narrow bars and labels shifted to make room use leader lines. The optional spec field `operation_labels` maps a raw operation to a shorter display name, for example `{"WGMMA PV ready": "Wait PV"}`. Keep the raw operation names in the CSV. If a lane is too crowded, select a shorter window or use shorter labels.
