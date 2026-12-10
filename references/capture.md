@@ -39,6 +39,15 @@ Synchronize the replay before reading slots. Validate that each interval's marks
 
 A wait returning records when software observed readiness. Hardware can complete earlier. A bar between asynchronous submission and readiness is a software observation window. Blank space indicates a portion of the window with no plotted observation.
 
+## Pair submission and readiness
+
+Inventory the submissions shown in each viewport before placing probes. Key each pair by replay, logical CTA work item and split where applicable, operation, and the KV tile actually used. Include the warpgroup for MMA. For copies with separate producer and consumer workers, follow the buffer, stage, and barrier phase. Nearby time or a common loop iteration is insufficient for pairing. For example, a round that submits QK for tile 233 can submit PV for tile 234 while the producer submits TMA for tile 231.
+
+- **TMA.** Sample the correct barrier generation with an available nonblocking barrier test, such as `mbarrier.test_wait.parity` on Hopper. Timestamp around the test on an existing worker, then continue the original schedule. A pending sample and the first later ready sample bracket completion from the pending test's start to the ready test's end. With only a ready sample, retain the upper bound. For a path that transposes V in shared memory, identify raw TMA arrival and transposed V publication as separate events.
+- **WGMMA.** Mark commit, entry to the original group wait, and its return. Associate the wait's completion guarantee with the actual outstanding group and the wait depth. To investigate exposed latency, run a controlled wait-placement sweep on the same selected work and preserve the original synchronization for the unmodified path. Label the sweep as perturbed. A blocking wait, even when moved, provides a software observation of completion and does not timestamp actual Tensor Core occupancy.
+
+Probe every distinct operation and tile whose possible execution is drawn. If an endpoint is beyond the viewport, recover it from the same capture or extend capture coverage. Keep unobserved endpoints explicit. Measure overhead for the original binary and, where possible, for the instrumented binary with recording enabled and disabled. This separates code-generation changes from the cost of writing marks.
+
 ## Validate numerics and runtime
 
 - Use identical inputs and launch contracts for release, detailed, and sparse builds. Compare returned tensors and numerical state from each instrumented backend against its own release. Confirm the deployed kernel symbol and record build differences or forced dispatches.

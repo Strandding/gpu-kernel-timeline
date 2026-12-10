@@ -53,3 +53,11 @@ python scripts/plot_timeline.py intervals.csv spec.json --output zoom --tiles 23
 Both commands produce PDF and PNG. The renderer checks interval order, CTA/SM scope, and anchor uniqueness, and selects the capture nearest the median per backend. It prints which capture was used and identifies incomplete captures. Save the spec, normalized intervals, and raw marks alongside the results so the selection and window can be reproduced.
 
 With `--label-operations`, every visible bar gets an operation label. Narrow bars and labels shifted to make room use leader lines. The optional spec field `operation_labels` maps a raw operation to a shorter display name, for example `{"WGMMA PV ready": "Wait PV"}`. Keep the raw operation names in the CSV. If a lane is too crowded, select a shorter window or use shorter labels.
+
+## Submission and completion overlays
+
+Use the same sublane for a launch and its matched readiness window. Draw a light solid bar for measured submission, a darker dashed interval in the same hue for possible in-flight work, and a point or tick for observed readiness. Keep explicit waits on their own row. Use a separate marker for a pending test when it narrows the completion bracket. The dashed interval can include queueing and time after hardware completion. Give the interval and any bracket their own labels.
+
+For an overview plus zoom, keep the same trace, row order, sublanes, and time origin. Shade the zoom interval in both panels, label the events that start and end it, and disclose different horizontal scales. If the zoom includes extra context, say so. Mark continuations outside the view with an arrow and label which endpoint is off-screen. If the trace lacks the endpoint, label that evidence gap at submission.
+
+Before delivery, inspect the exported PDF or PNG at viewing size. Check the visible submissions in **each** panel against the matched raw marks or explicit endpoint labels. Label every visible solid and dashed segment with the operation and, where tiles are interleaved, its actual KV tile. Use leader lines for crowded or short segments. Check that the figure's legend distinguishes a possible in-flight interval, a completion bracket, and an observed readiness mark. The renderer's `--label-operations` covers source intervals; a custom overlay needs its own labels and pairing check.
