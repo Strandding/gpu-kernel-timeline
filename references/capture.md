@@ -39,6 +39,12 @@ Synchronize the replay before reading slots. Validate that each interval's marks
 
 A wait returning records when software observed readiness. Hardware can complete earlier. A bar between asynchronous submission and readiness is a software observation window. Blank space indicates a portion of the window with no plotted observation.
 
+## Close the dependency chain
+
+For a cycle or throughput diagnosis, choose a repeatable per-worker anchor, such as QK submission. Capture it in two consecutive iterations for every worker in the comparison. Add probes for work after result readiness and slot release up to the next anchor. For prefill this can include FP32 PV accumulation, P-range protection, FP8 conversion and packing, O rescaling, the next operand readiness check, and the next scheduler handoff. Derive the probe list from the dispatched branch.
+
+If a producer becomes ready earlier, trace the first consumer use of that same logical tile. Follow both the metadata and the data if they are used at different points. For example, `V(232)` can first be consumed by folding its scale into `P(232)` and then by `PV(232)` in a later loop iteration. Match the buffer stage and barrier generation across workers. A producer wait can shrink while consumer cadence is unchanged.
+
 ## Pair submission and readiness
 
 Inventory the submissions shown in each viewport before placing probes. Key each pair by replay, logical CTA work item and split where applicable, operation, and the KV tile actually used. Include the warpgroup for MMA. For copies with separate producer and consumer workers, follow the buffer, stage, and barrier phase. Nearby time or a common loop iteration is insufficient for pairing. For example, a round that submits QK for tile 233 can submit PV for tile 234 while the producer submits TMA for tile 231.
