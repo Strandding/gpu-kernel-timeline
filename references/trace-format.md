@@ -17,10 +17,12 @@ One CSV row, using synthetic coordinates:
 
 ```csv
 arm,capture,sm,cta,tile,worker,row,operation,kind,begin,end
-a,rep0,7,83,234,c1,mma,QK submit,qk,101202,101460
+a,rep0,7,83,234,c1,qk,QK submit,qk,101202,101460
 ```
 
 Provide a JSON plot spec. JSON object key order defines panel, row, and sublane order. Provide one anchor interval per listed tile in each complete capture. List tiles in execution order. For a window comprising four intervals, list five tile boundaries. For cadence estimates use consecutive, equally sized logical tiles.
+
+For a dependency-focused figure, prefer rows ordered by the observed stages of one logical tile, such as page lookup → K/V transfer and readiness → QK → score correction and softmax → P packing and handoff → PV. This lets the reader follow that tile diagonally. In a crowded zoom, consider emphasizing the focal tile while keeping neighboring tiles visible so overlap remains legible. Keep the measured horizontal positions and actual parallel branches. Row adjacency does not imply a dependency. A fixed worker or resource layout is fine when it makes a comparison clearer.
 
 ```json
 {
@@ -30,11 +32,13 @@ Provide a JSON plot spec. JSON object key order defines panel, row, and sublane 
   "rows": {
     "load": "Global copy submission",
     "shared": "Shared-memory transform",
-    "mma": "Tensor Core submission",
-    "softmax": "Softmax / SFU + FP32",
+    "wait_kv": "Wait for K/V readiness",
+    "qk": "QK submission",
     "math": "Score math / FP32",
-    "layout": "Address / cast / pack",
-    "wait": "Explicit dependency waits"
+    "softmax": "Softmax / SFU + FP32",
+    "layout": "P cast / pack",
+    "handoff": "Wait for P handoff",
+    "pv": "PV submission"
   },
   "workers": {"p": "producer", "c1": "consumer 1", "c2": "consumer 2"},
   "anchor": {"worker": "c1", "operation": "QK submit"},
